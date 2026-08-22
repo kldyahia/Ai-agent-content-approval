@@ -1,6 +1,6 @@
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
-
+from src.observability.tracing import observe_node
 from src.agent.nodes import (
     MAX_REVISIONS,
     drafter_node,
@@ -17,6 +17,8 @@ from src.schemas import (
     ReviewDecision,
     ReviewerDecision,
 )
+from src.agent.nodes import retrieval_node
+
 
 
 def human_review_node(state: ApprovalState) -> ApprovalState:
@@ -234,71 +236,105 @@ def build_graph(
     graph = StateGraph(ApprovalState)
 
     # -------------------------
-    # Nodes
-    # -------------------------
-
+# Nodes
+# -------------------------
     graph.add_node(
+        "retrieval",
+        observe_node(
+            "retrieval",
+            retrieval_node,
+        ),
+     )
+    
+    graph.add_node(
+    "drafter",
+    observe_node(
         "drafter",
         lambda state: drafter_node(
             state,
             drafter_llm,
         ),
-    )
-
+    ),
+)
+    
     graph.add_node(
+    "style_critic",
+    observe_node(
         "style_critic",
         lambda state: style_critic_node(
             state,
             critic_llm,
         ),
-    )
+    ),
+)
 
     graph.add_node(
+    "human_review",
+    observe_node(
         "human_review",
         human_review_node,
-    )
+    ),
+)
 
     graph.add_node(
+    "reviser",
+    observe_node(
         "reviser",
         lambda state: reviser_node(
             state,
             reviser_llm,
         ),
-    )
+    ),
+)
 
     graph.add_node(
+    "apply_edit",
+    observe_node(
         "apply_edit",
         apply_edit_node,
-    )
+    ),
+)
 
     graph.add_node(
+    "publisher",
+    observe_node(
         "publisher",
         publisher_node,
-    )
+    ),
+)
 
     graph.add_node(
+    "escalate",
+    observe_node(
         "escalate",
         escalation_node,
-    )
+    ),
+)
 
     # -------------------------
     # Initial workflow
     # -------------------------
+    graph.add_edge(
+    START,
+    "retrieval",
+)
 
     graph.add_edge(
-        START,
-        "drafter",
-    )
+    "retrieval",
+    "drafter",
+)
 
     graph.add_edge(
-        "drafter",
-        "style_critic",
-    )
+    "drafter",
+    "style_critic",
+)
 
     graph.add_edge(
-        "style_critic",
-        "human_review",
-    )
+    "style_critic",
+    "human_review",
+)
+
+    
 
     # -------------------------
     # Human review routing

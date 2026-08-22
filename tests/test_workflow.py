@@ -1,5 +1,7 @@
 from langgraph.types import Command
 
+from src.retrieval.retrieve import KBRetriever
+
 from src.agent.graph import (
     MAX_REVISIONS,
     build_graph,
@@ -366,3 +368,39 @@ def test_workflow_escalates_after_max_revisions():
     assert content.status == ContentStatus.ESCALATED
 
     assert "__interrupt__" not in result
+
+
+
+
+def test_workflow_with_real_rag_retrieval():
+    # 1. تشغيل الـ Retriever الحقيقي
+    retriever = KBRetriever()
+    brief_text = "Social media launch post teaser for Aurora X3"
+    
+    rag_payload = retriever.retrieve(
+        brief_text=brief_text,
+        content_type="social_media_post",
+        k_rules=2,
+        k_examples=2,
+        security_test_mode=False,
+    )
+    
+    # 2. تجهيز الـ LLMs والـ Graph
+    drafter_llm, critic_llm, reviser_llm = create_llms()
+    graph = build_graph(drafter_llm, critic_llm, reviser_llm)
+    config = create_config("test-real-rag-flow")
+    
+    # 3. تمرير ناتج الـ RAG الحقيقي للـ Graph State
+    initial_state = {
+        "brief": brief_text,
+        "retrieved_context": rag_payload,
+    }
+    
+    result = graph.invoke(initial_state, config)
+
+    # التأكد من وصول الـ Workflow لنقطة الـ Interrupt بنجاح
+    assert "__interrupt__" in result
+
+    # التحقق من أن الـ RAG رجّع قواعد وأمثلة بنجاح
+    assert len(rag_payload.style_rules) > 0
+    assert len(rag_payload.similar_examples) > 0
