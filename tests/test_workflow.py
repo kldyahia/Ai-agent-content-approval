@@ -1,7 +1,6 @@
 from langgraph.types import Command
 
 from src.retrieval.retrieve import KBRetriever
-
 from src.agent.graph import (
     MAX_REVISIONS,
     build_graph,
@@ -22,7 +21,6 @@ class FakeLLM:
 
         response = self.responses.pop(0)
         self.calls += 1
-
         return response
 
 
@@ -75,6 +73,22 @@ def create_config(thread_id):
     }
 
 
+def create_initial_state():
+    """
+    Create the minimum state required by the workflow.
+
+    The graph performs its own retrieval, so the tests
+    only need to provide the brief and content type.
+    """
+    return {
+        "brief": (
+            "Create a short advertisement "
+            "for a smartphone."
+        ),
+        "content_type": "social_media_post",
+    }
+
+
 def test_workflow_approve_and_publish():
     (
         drafter_llm,
@@ -92,24 +106,14 @@ def test_workflow_approve_and_publish():
         "test-approve-workflow"
     )
 
-    initial_state = {
-        "brief": (
-            "Create a short advertisement "
-            "for a smartphone."
-        ),
-        "retrieved_context": {
-            "style_rules": [
-                "Use clear and simple language."
-            ]
-        },
-    }
+    initial_state = create_initial_state()
 
+    # The workflow must stop at human review.
     result = graph.invoke(
         initial_state,
         config,
     )
 
-    # The workflow must stop at human review.
     assert "__interrupt__" in result
 
     interrupt_data = result["__interrupt__"][0].value
@@ -154,17 +158,7 @@ def test_workflow_reject_then_revise_then_approve():
         "test-reject-revise-approve"
     )
 
-    initial_state = {
-        "brief": (
-            "Create a short advertisement "
-            "for a smartphone."
-        ),
-        "retrieved_context": {
-            "style_rules": [
-                "Use clear and simple language."
-            ]
-        },
-    }
+    initial_state = create_initial_state()
 
     # First run stops at human review.
     result = graph.invoke(
@@ -187,17 +181,17 @@ def test_workflow_reject_then_revise_then_approve():
         config,
     )
 
-    # The graph should revise, run the critic again,
-    # then stop at human review again.
+    # The graph should:
+    # 1. revise
+    # 2. run the critic again
+    # 3. stop at human review again
     assert "__interrupt__" in result
 
     content = result["current_content"]
 
     assert content.title == "Phone X Revised"
     assert content.revision_count == 1
-
     assert result["current_version"] == 2
-
     assert len(result["version_history"]) == 2
 
     # Approve the revised version.
@@ -237,7 +231,7 @@ def test_workflow_human_edit():
 
     initial_state = {
         "brief": "Create smartphone content.",
-        "retrieved_context": {},
+        "content_type": "social_media_post",
     }
 
     # Reach human review.
@@ -287,7 +281,6 @@ def test_workflow_human_edit():
     )
 
     assert result["current_version"] == 2
-
     assert len(result["version_history"]) == 2
 
     # Approve the human-edited version.
@@ -325,7 +318,7 @@ def test_workflow_escalates_after_max_revisions():
 
     initial_state = {
         "brief": "Create smartphone content.",
-        "retrieved_context": {},
+        "content_type": "social_media_post",
     }
 
     # Start the workflow.
@@ -340,9 +333,13 @@ def test_workflow_escalates_after_max_revisions():
     # the maximum revision count.
     checkpoint = graph.get_state(config)
 
-    current_values = dict(checkpoint.values)
+    current_values = dict(
+        checkpoint.values
+    )
 
-    current_values["revision_count"] = MAX_REVISIONS
+    current_values["revision_count"] = (
+        MAX_REVISIONS
+    )
 
     # Update the persisted state before continuing.
     graph.update_state(
@@ -366,17 +363,23 @@ def test_workflow_escalates_after_max_revisions():
     content = result["current_content"]
 
     assert content.status == ContentStatus.ESCALATED
-
     assert "__interrupt__" not in result
 
 
-
-
 def test_workflow_with_real_rag_retrieval():
-    # 1. تشغيل الـ Retriever الحقيقي
+    """
+    Test the workflow using the real knowledge-base
+    retriever instead of mocked retrieval.
+    """
+
+    # 1. Run the real retriever.
     retriever = KBRetriever()
-    brief_text = "Social media launch post teaser for Aurora X3"
-    
+
+    brief_text = (
+        "Social media launch post teaser "
+        "for Aurora X3"
+    )
+
     rag_payload = retriever.retrieve(
         brief_text=brief_text,
         content_type="social_media_post",
@@ -384,23 +387,43 @@ def test_workflow_with_real_rag_retrieval():
         k_examples=2,
         security_test_mode=False,
     )
-    
-    # 2. تجهيز الـ LLMs والـ Graph
-    drafter_llm, critic_llm, reviser_llm = create_llms()
-    graph = build_graph(drafter_llm, critic_llm, reviser_llm)
-    config = create_config("test-real-rag-flow")
-    
-    # 3. تمرير ناتج الـ RAG الحقيقي للـ Graph State
+
+    # Verify that RAG returned useful data.
+    assert len(rag_payload.style_rules) > 0
+    assert len(rag_payload.similar_examples) > 0
+
+    # 2. Prepare the fake LLMs and graph.
+    (
+        drafter_llm,
+        critic_llm,
+        reviser_llm,
+    ) = create_llms()
+
+    graph = build_graph(
+        drafter_llm,
+        critic_llm,
+        reviser_llm,
+    )
+
+    config = create_config(
+        "test-real-rag-flow"
+    )
+
+    # 3. Pass the real RAG result to the graph.
     initial_state = {
         "brief": brief_text,
+        "content_type": "social_media_post",
         "retrieved_context": rag_payload,
     }
-    
-    result = graph.invoke(initial_state, config)
 
-    # التأكد من وصول الـ Workflow لنقطة الـ Interrupt بنجاح
+    result = graph.invoke(
+        initial_state,
+        config,
+    )
+
+    # The workflow should reach human review.
     assert "__interrupt__" in result
 
-    # التحقق من أن الـ RAG رجّع قواعد وأمثلة بنجاح
+    # Confirm that the real RAG result was populated.
     assert len(rag_payload.style_rules) > 0
     assert len(rag_payload.similar_examples) > 0

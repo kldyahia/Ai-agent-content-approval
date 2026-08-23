@@ -9,6 +9,11 @@ class FakeLLM:
         self.responses = list(responses)
 
     def invoke(self, prompt):
+        if not self.responses:
+            raise RuntimeError(
+                "FakeLLM has no more responses."
+            )
+
         return self.responses.pop(0)
 
 
@@ -65,6 +70,7 @@ def test_persistent_workflow_can_resume_after_interrupt():
 
     initial_state = {
         "brief": "Create smartphone content.",
+        "content_type": "social_media_post",
         "retrieved_context": {
             "style_rules": [
                 "Use clear and simple language."
@@ -114,7 +120,6 @@ def test_persistent_workflow_can_resume_after_interrupt():
     content = result["current_content"]
 
     assert content.title == "Persistent Phone"
-
     assert content.status.value == "approved"
 
     # The workflow should be finished.
