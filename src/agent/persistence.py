@@ -2,7 +2,7 @@ from pathlib import Path
 import sqlite3
 
 from langgraph.checkpoint.sqlite import SqliteSaver
-
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 CHECKPOINT_DIR = Path("data")
 CHECKPOINT_DB = CHECKPOINT_DIR / "workflow_checkpoints.sqlite"

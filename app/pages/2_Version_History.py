@@ -1,21 +1,48 @@
 import streamlit as st
 import difflib
 
-st.set_page_config(page_title="Version History & Diff", layout="wide")
+st.set_page_config(
+    page_title="Version History & Diff",
+    layout="wide",
+)
+
 st.title("Version History")
 
-version_1 = "Introducing our new premium smartphone. It has great battery life."
-version_2 = "Introducing our new premium smartphone. It offers excellent battery life and a modern design."
+draft_result = st.session_state.get("draft_result")
 
-st.subheader("Version 1")
-st.text(version_1)
+if not draft_result:
+    st.warning("No workflow available.")
+    st.stop()
 
-st.subheader("Version 2 (Current)")
-st.text(version_2)
+content = draft_result.get("content", {})
+
+current_version = draft_result.get(
+    "current_version",
+    1,
+)
+
+revision_count = draft_result.get(
+    "revision_count",
+    0,
+)
+
+st.write(f"Current Version: **{current_version}**")
+st.write(f"Revision Count: **{revision_count}**")
+
+st.subheader("Current Content")
+
+current_body = content.get("body", "")
+
+st.text_area(
+    "Content",
+    value=current_body,
+    height=300,
+    disabled=True,
+)
 
 st.divider()
-st.subheader("Version Diff View")
 
-diff = difflib.ndiff(version_1.split(), version_2.split())
-diff_text = " ".join(diff)
-st.markdown(f"```text\n{diff_text}\n```")
+st.info(
+    "Version diff will use persisted workflow versions "
+    "from the LangGraph checkpointer."
+)

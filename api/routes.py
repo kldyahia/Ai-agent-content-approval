@@ -1,5 +1,5 @@
 from uuid import uuid4
-
+from fastapi.concurrency import run_in_threadpool
 from fastapi import APIRouter, HTTPException
 from langgraph.types import Command
 
@@ -16,6 +16,7 @@ from src.observability.tracing import (
     finish_run,
     get_all_runs,
     get_run,
+    get_metrics,
 )
 
 
@@ -38,13 +39,14 @@ def create_workflow():
 
 
 graph = create_workflow()
+
 @router.get("/observability/runs")
-def list_observability_runs():
+async def list_observability_runs():
     return get_all_runs()
 
 
 @router.get("/observability/runs/{run_id}")
-def get_observability_run(run_id: str):
+async def get_observability_run(run_id: str):
 
     run = get_run(run_id)
 
@@ -56,31 +58,21 @@ def get_observability_run(run_id: str):
 
     return run
 
+@router.get("/observability/metrics")
+async def observability_metrics():
+    return get_metrics()
+
 @router.post("/draft", response_model=DraftResponse)
-def create_draft(request: DraftRequest):
+async def create_draft(request: DraftRequest):
 
     workflow_id = str(uuid4())
     run_id = str(uuid4())
 
-    try:
-        rag_payload = retriever.retrieve(
-            brief_text=request.brief,
-            content_type=request.content_type,
-            k_rules=4,
-            k_examples=2,
-            security_test_mode=False,
-        )
-    except Exception as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=f"RAG retrieval failed: {str(exc)}",
-        ) from exc
-
     initial_state = {
-    "brief": request.brief,
-    "content_type": request.content_type,
-    "run_id": run_id,
-}
+        "brief": request.brief,
+        "content_type": request.content_type,
+        "run_id": run_id,
+    }
 
     config = {
         "configurable": {
@@ -88,10 +80,15 @@ def create_draft(request: DraftRequest):
         }
     }
 
-    start_run(run_id)
+    start_run(
+    run_id=run_id,
+    workflow_id=workflow_id,
+    operation="draft",
+)
 
     try:
-        result = graph.invoke(
+        result = await run_in_threadpool(
+            graph.invoke,
             initial_state,
             config,
         )
@@ -139,7 +136,7 @@ def create_draft(request: DraftRequest):
 
 
 @router.post("/revise", response_model=ReviseResponse)
-def revise_content(request: ReviseRequest):
+async def revise_content(request: ReviseRequest):
     """
     Resume an existing workflow with a human review decision.
     """
@@ -160,16 +157,18 @@ def revise_content(request: ReviseRequest):
             request.edited_content
         )
 
-    start_run(run_id)
+    start_run(
+    run_id=run_id,
+    workflow_id=request.workflow_id,
+    operation="revise",
+)
 
     try:
-     result = graph.invoke(
-        Command(
-            resume=resume_data,
-        ),
-        config,
-     )
-
+     result = await run_in_threadpool(
+     graph.invoke,
+     Command(resume=resume_data),
+     config,
+)
      print("========== GRAPH RESULT ==========")
      print(result)
      print("========== PUBLISHED PATH ==========")

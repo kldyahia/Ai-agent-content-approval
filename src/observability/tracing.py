@@ -4,18 +4,33 @@ import time
 from datetime import datetime, timezone
 from functools import wraps
 from typing import Any, Callable
-
+import inspect
+from src.observability.metrics import WorkflowMetrics
 
 _runs: dict[str, dict[str, Any]] = {}
 
 
-def start_run(run_id: str) -> None:
+_metrics = WorkflowMetrics()
+
+def start_run(
+    run_id: str,
+    workflow_id: str,
+    operation: str,
+) -> None:
+
     _runs[run_id] = {
         "run_id": run_id,
+        "workflow_id": workflow_id,
+        "operation": operation,
         "started_at": datetime.now(timezone.utc).isoformat(),
         "status": "running",
         "nodes": [],
+        "tokens": 0,
+        "cost": 0.0,
+        "revisions": 0,
     }
+
+    _metrics.total_runs += 1
 
 
 def record_node(
@@ -27,7 +42,7 @@ def record_node(
 ) -> None:
 
     if run_id not in _runs:
-        start_run(run_id)
+        return
 
     event = {
         "node": node,
@@ -43,11 +58,25 @@ def record_node(
 
 
 def finish_run(run_id: str, status: str = "success") -> None:
-    if run_id in _runs:
-        _runs[run_id]["status"] = status
-        _runs[run_id]["finished_at"] = (
-            datetime.now(timezone.utc).isoformat()
-        )
+    if run_id not in _runs:
+        return
+
+    run = _runs[run_id]
+
+    run["status"] = status
+    run["finished_at"] = (
+        datetime.now(timezone.utc).isoformat()
+    )
+
+    if status == "success":
+        _metrics.successful_runs += 1
+
+    elif status == "error":
+        _metrics.failed_runs += 1
+
+    _metrics.total_tokens += run.get("tokens", 0)
+    _metrics.total_cost += run.get("cost", 0.0)
+    _metrics.total_revisions += run.get("revisions", 0)
 
 
 def get_run(run_id: str):
@@ -110,3 +139,15 @@ def observe_node(node_name: str, node_function: Callable):
             raise
 
     return wrapper
+
+def get_metrics():
+    return {
+        "total_runs": _metrics.total_runs,
+        "successful_runs": _metrics.successful_runs,
+        "failed_runs": _metrics.failed_runs,
+        "success_rate": _metrics.success_rate,
+        "total_revisions": _metrics.total_revisions,
+        "average_revisions": _metrics.average_revisions,
+        "total_tokens": _metrics.total_tokens,
+        "total_cost": _metrics.total_cost,
+    }
