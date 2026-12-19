@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Imported icons: lucide-static 0.468.0, https://lucide.dev
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+-->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>EduQuest · Student &amp; instructor glass prototype</title>
+  <style>
+    :root {
+      --background:#f6f3e9; --surface:#fffdf7; --primary:#285a3d;
+      --ink:#183a2c; --muted:#536255; --border:#7d8d79;
+      --gold:#7b5b1e; --gold-surface:#efe4c4; --soft:#e4ecdd;
+      --error:#8d3028; --error-surface:#fbece8; --white:#fff;
+      --s1:8px; --s2:16px; --s3:24px; --s4:32px;
+      font-family:Roboto,Arial,sans-serif; color:var(--ink); background:var(--background);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 12% 0%,#e6eddf 0,transparent 42%),radial-gradient(ellipse at 90% 70%,#e6ddc4 0,transparent 45%),#f4f2e9; }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    button,input,select { border-radius:8px; }
+    button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { outline:3px solid var(--gold); outline-offset:4px; }
+    button { transition:background-color 160ms ease,box-shadow 160ms ease; }
+    button:active { filter:brightness(.9); }
+    button:disabled { cursor:default; opacity:.65; }
+    .review-header { max-width:1240px; margin:auto; padding:32px 32px 24px; display:flex; gap:32px; align-items:center; justify-content:space-between; }
+    .eyebrow { font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; }
+    .review-header h1 { font-size:1.6rem; margin:8px 0; letter-spacing:-.04em; font-weight:500; }
+    .review-header p { font-size:.9rem; line-height:1.5; color:var(--muted); margin:0; max-width:600px; }
+    .view-switch { display:flex; flex-wrap:wrap; max-width:100%; gap:4px; border:1px solid #ffffffbd; border-radius:14px; padding:4px; flex-shrink:0; background:#fffdf780; backdrop-filter:blur(16px); box-shadow:0 2px 8px #183a2c05; }
+    .view-switch button { min-height:44px; padding:0 16px; border:0; background:transparent; color:var(--ink); }
+    .view-switch button[aria-pressed=true] { color:var(--white); background:var(--primary); }
+    .workspace { border-top:1px solid #89978655; max-width:1240px; margin:auto; padding:40px 32px; display:grid; grid-template-columns:280px minmax(0,1fr); gap:48px; align-items:start; }
+    .side h2 { font-size:.8rem; text-transform:uppercase; letter-spacing:.1em; margin:0 0 16px; }
+    .state-list { display:grid; gap:4px; }
+    .state-list button { text-align:left; background:transparent; color:var(--muted); border:0; min-height:48px; padding:12px; display:flex; align-items:center; gap:12px; }
+    .state-list button[aria-current=true] { background:#fffdf7bf; color:var(--ink); font-weight:700; box-shadow:inset 0 0 0 1px #ffffff,0 4px 16px #183a2c08; }
+    .state-list .num { color:var(--gold); font-size:.75rem; font-variant-numeric:tabular-nums; }
+    .side-note { border-top:1px solid var(--border); margin-top:24px; padding-top:20px; font-size:.8rem; color:var(--muted); line-height:1.6; }
+    .reset { border:1px solid var(--border); background:transparent; color:var(--ink); min-height:48px; width:100%; margin-top:16px; }
+    .preview { display:flex; flex-direction:column; align-items:center; min-width:0; padding:24px; border:1px solid #ffffffb0; border-radius:32px; background:radial-gradient(ellipse at 100% 0%,#9bb59588,transparent 60%),radial-gradient(ellipse at 0% 100%,#d2bd8880,transparent 60%),#e9eade80; }
+    .phone { width:min(390px,100%); min-height:844px; background:radial-gradient(ellipse at 100% 0%,#dce8d5,transparent 58%),radial-gradient(ellipse at 0% 85%,#eee5cd,transparent 55%),#f6f3e9; border:1px solid #fffef8; border-radius:32px; overflow:hidden; box-shadow:0 24px 48px #183a2c17,inset 0 0 0 5px #ffffff38; }
+    .safe-top { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 28px; font-size:.75rem; font-weight:700; }
+    .system-icons { display:flex; align-items:center; gap:5px; }
+    .system-icons svg { width:16px; height:16px; }
+    .app-nav { min-height:48px; padding:0 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:1.15rem; font-weight:700; letter-spacing:-.035em; }
+    .brand>svg { width:32px; height:32px; padding:5px; background:var(--primary); color:var(--surface); border-radius:9px; }
+    svg { width:24px; height:24px; flex-shrink:0; }
+    .back { display:flex; align-items:center; gap:8px; min-height:48px; background:transparent; border:0; color:var(--ink); padding:0 8px 0 0; }
+    .role { font-size:.75rem; color:var(--muted); }
+    .app-nav>.role { padding:8px 10px; border:1px solid #ffffffad; background:#fffdf770; border-radius:30px; }
+    .screen-body { padding:32px 24px 40px; }
+    .screen-body h2 { font-size:2rem; line-height:1.16; margin:0 0 12px; font-weight:700; letter-spacing:-.045em; overflow-wrap:anywhere; }
+    .screen-body .lead { color:var(--muted); font-size:.9375rem; line-height:1.6; margin:0 0 28px; }
+    .screen-body h3 { font-size:1rem; line-height:1.4; margin:0 0 8px; }
+    .screen-body p { line-height:1.5; }
+    .fields { display:grid; gap:20px; }
+    .screen-body form { background:linear-gradient(135deg,#fffef8e6,#fffdf7ab); padding:24px 20px; margin:0 -4px; border:1px solid #fff; border-radius:20px; backdrop-filter:blur(16px); box-shadow:0 12px 28px #244c2f09,inset 0 1px 0 #ffffff; }
+    .field { display:grid; gap:8px; }
+    label { font-weight:500; font-size:.875rem; line-height:1.4; }
+    input { width:100%; min-height:56px; border:1px solid var(--border); background:#fffdf7d9; color:var(--ink); padding:14px 16px; line-height:1.5; }
+    input::placeholder { color:var(--muted); opacity:1; }
+    input[aria-invalid=true] { border:2px solid var(--error); }
+    .field-hint { margin:0; font-size:.8rem; color:var(--muted); }
+    .field-error { margin:0; font-size:.875rem; line-height:1.5; color:var(--error); }
+    .password { display:flex; align-items:stretch; border:1px solid var(--border); border-radius:8px; }
+    .password input { border:0; min-width:0; }
+    .password button { min-width:60px; flex-shrink:0; padding:8px; background:transparent; color:var(--primary); border:0; }
+    .actions { display:grid; gap:8px; margin-top:32px; }
+    .primary,.secondary { min-height:52px; width:100%; padding:14px 16px; border:0; border-radius:12px; font-weight:500; line-height:1.5; }
+    .primary { background:linear-gradient(120deg,#326749,var(--primary)); color:var(--white); box-shadow:0 6px 16px #285a3d20,inset 0 1px 0 #ffffff24; display:flex; align-items:center; justify-content:center; gap:12px; }
+    .primary:hover { background:var(--ink); box-shadow:0 8px 20px #285a3d30; }
+    .secondary { background:transparent; color:var(--primary); }
+    .quiet { font-size:.8rem; color:var(--muted); line-height:1.5; margin:20px 0 0; }
+    .empty { margin:24px 0 8px; padding:28px 24px; background:linear-gradient(135deg,#fffef8d9,#fffdf78a); border:1px solid #ffffffd9; border-radius:20px; backdrop-filter:blur(16px); box-shadow:0 8px 24px #183a2c06; }
+    .empty-icon { width:56px; height:56px; background:linear-gradient(135deg,#ffffffbd,#dce8d591); border:1px solid #ffffffcc; box-shadow:0 4px 12px #183a2c07; border-radius:16px; display:flex; align-items:center; justify-content:center; margin-bottom:24px; }
+    .empty p { font-size:1rem; color:var(--muted); margin:0; }
+    .section-title { margin-top:32px!important; padding-top:24px; border-top:1px solid var(--border); }
+    .file { display:flex; gap:16px; align-items:start; padding:24px 20px; border:1px solid #fff; background:linear-gradient(135deg,#fffef8e6,#fffdf7a8); border-radius:18px; backdrop-filter:blur(16px); box-shadow:0 8px 24px #183a2c06; }
+    .file svg { color:var(--gold); }
+    .file strong { display:block; font-size:1rem; line-height:1.4; overflow-wrap:anywhere; }
+    .file small { display:block; margin-top:8px; color:var(--muted); font-size:.8rem; line-height:1.5; }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:30px; background:var(--gold-surface); color:var(--gold); font-size:.75rem; font-weight:500; margin-bottom:20px; border:1px solid #ffffff; }
+    .pill svg { width:16px; height:16px; }
+    .success { background:var(--soft); color:var(--primary); }
+    .notice { padding:16px; margin:24px 0 0; border-left:3px solid var(--gold); color:var(--ink); font-size:.875rem; line-height:1.5; background:var(--background); }
+    .notice.error { border-color:var(--error); background:var(--error-surface); color:var(--error); }
+    .course-row { width:100%; display:flex; gap:16px; align-items:center; text-align:left; padding:24px 20px; border:1px solid #fff; border-radius:20px; background:linear-gradient(135deg,#fffef8ed,#fffdf7b3); color:var(--ink); backdrop-filter:blur(16px); box-shadow:0 8px 24px #183a2c07; margin-bottom:16px; }
+    .course-row .course-text { flex:1; min-width:0; }
+    .course-row strong { display:block; font-size:1.125rem; line-height:1.4; overflow-wrap:anywhere; }
+    .course-row small { display:block; font-size:.8rem; margin-top:8px; color:var(--muted); line-height:1.5; }
+    progress { width:100%; height:8px; appearance:none; border:none; border-radius:8px; margin:24px 0 8px; overflow:hidden; background:var(--soft); }
+    progress::-webkit-progress-bar { background:var(--soft); }
+    progress::-webkit-progress-value { background:var(--primary); border-radius:8px; }
+    progress::-moz-progress-bar { background:var(--primary); }
+    .progress-copy { display:flex; justify-content:space-between; color:var(--muted); font-size:.875rem; }
+    .caption { margin:16px 0 0; color:var(--muted); font-size:.8rem; text-align:center; line-height:1.5; max-width:390px; }
+    .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:48px 32px; padding:40px 32px; max-width:1700px; margin:auto; border-top:1px solid #89978655; }
+    .gallery figure { margin:0; min-width:0; }
+    .gallery figcaption { font-size:.875rem; margin-bottom:16px; font-weight:500; }
+    .gallery .phone { width:100%; }
+    .brand-art { position:relative; height:134px; margin:0 0 28px; overflow:hidden; }
+    .brand-art:before { content:''; position:absolute; width:140px; height:140px; border-radius:100%; background:#cbbb8655; filter:blur(24px); left:50%; top:8px; }
+    .book-layer { position:absolute; width:112px; height:94px; top:24px; left:calc(50% - 56px); background:linear-gradient(135deg,#fffef8df,#fffef83d); border:1px solid #ffffffeb; border-radius:18px; box-shadow:0 12px 28px #234c311a; backdrop-filter:blur(12px); display:flex; align-items:center; justify-content:center; transform:rotate(-12deg) translateX(-24px); }
+    .book-layer.front { transform:rotate(9deg) translateX(22px); background:linear-gradient(135deg,#36664ddd,#204633e6); border-color:#62987680; color:#faf5dd; }
+    .book-layer svg { width:48px; height:48px; stroke-width:1; }
+    .signin-title { max-width:280px; font-size:2.5rem!important; letter-spacing:-.05em!important; }
+    .small-overline { font-size:.6875rem; font-weight:700; letter-spacing:.14em; color:var(--gold); margin:0 0 12px; text-transform:uppercase; }
+    .preview-settings { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:20px; }
+    .preview-settings label { font-size:.75rem; }
+    .preview-settings select { min-height:44px; border:1px solid var(--border); color:var(--ink); background:#fffdf7ad; padding:8px; }
+    .selected-error { margin-top:16px; }
+    .gallery .phone { box-shadow:0 12px 32px #183a2c12; }
+    @supports not (backdrop-filter:blur(16px)) { .screen-body form,.empty,.file,.course-row { background:var(--surface); } }
+    [hidden] { display:none!important; }
+    @media(max-width:760px) {
+      .review-header { display:block; padding:24px 16px; }
+      .view-switch { margin-top:20px; width:max-content; }
+      .workspace { display:block; padding:16px; }
+      .side { margin-bottom:24px; }
+      .side h2,.side-note { display:none; }
+      .state-list { display:flex; overflow-x:auto; padding-bottom:8px; }
+      .state-list button { flex:0 0 auto; }
+      .reset { width:auto; padding:0 16px; margin-top:8px; }
+      .gallery { padding:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+      .preview { padding:0; border:0; background:transparent; }
+      .phone { border-radius:24px; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+    @media print { .review-header,.workspace { display:none!important; } .gallery { display:block!important; } .gallery figure { break-inside:avoid; margin-bottom:24px; } .gallery .phone { width:390px; } }
+    /* Student screens extend the original instructor component vocabulary. */
+    textarea{font:inherit;width:100%;min-height:112px;resize:vertical;padding:16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}
+    textarea:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+    .review-tools{display:grid;gap:12px;justify-items:end}.review-tools .view-switch{flex-shrink:1}.role-tabs button{display:flex;align-items:center;gap:8px;min-height:48px}.role-tabs svg{width:18px;height:18px}
+    .state-list{max-height:600px;overflow:auto}.state-list button{flex-shrink:0}
+    .phone{display:flex;flex-direction:column}.phone .screen-body{flex:1}.phone p,.phone h3{overflow-wrap:anywhere}
+    .study-card{padding:24px 20px;margin:0 0 16px;border:1px solid #fff;border-radius:20px;background:linear-gradient(135deg,#fffef8ed,#fffdf7b3);box-shadow:0 8px 24px #183a2c07;backdrop-filter:blur(16px)}
+    .study-card p:last-child{margin-bottom:0}.study-card .small-overline{margin-bottom:12px}.study-card .secondary{padding-left:0;padding-right:0;text-align:left}
+    .study-hero{background:linear-gradient(135deg,#326749,#204633);color:#fffdf7;border-color:#ffffff40;box-shadow:0 12px 28px #234c3120}
+    .study-hero .small-overline,.study-hero .study-meta{color:#efe4c4}.study-hero h3{font-size:1.5rem;line-height:1.2;letter-spacing:-.025em}.study-hero p{color:#e4ecdd}.study-hero .primary{background:#efe4c4;color:#183a2c;margin-top:24px;box-shadow:inset 0 1px 0 #fff8}
+    .study-meta{font-size:.8rem;color:var(--muted);line-height:1.6;margin:0 0 12px}.study-row{display:flex;gap:16px;align-items:center}.study-row .grow{flex:1;min-width:0}.study-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border:1px solid #fff;border-radius:14px;background:#e4ecdd;color:var(--primary)}.study-icon.gold{background:var(--gold-surface);color:var(--gold)}
+    .study-card h3{margin-bottom:6px}.study-card .study-row p{margin:0;font-size:.875rem;color:var(--muted)}
+    .student-tabs{display:flex;justify-content:space-around;gap:4px;margin:0 16px 16px;padding:8px 4px;border:1px solid #fff;border-radius:18px;background:#fffdf7d9;backdrop-filter:blur(16px)}
+    .student-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;min-width:44px;flex:1;border:0;background:transparent;color:var(--muted);padding:8px 2px;font-size:.7rem}
+    .student-tabs button[aria-current=page]{background:var(--soft);color:var(--primary)}.student-tabs svg{width:20px;height:20px}
+    .study-question{border:0;padding:0;margin:24px 0}.study-question legend{font-size:1.2rem;font-weight:600;line-height:1.45;margin-bottom:20px}
+    .study-option{display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid var(--border);border-radius:12px;min-height:56px;background:#fffdf7d9;margin-bottom:12px;cursor:pointer;font-weight:400}.study-option:has(input:checked){background:var(--soft);border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+    .study-option input,.study-check input{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--primary);margin:1px 0}
+    .study-check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;min-height:48px;line-height:1.5;font-weight:400}
+    .study-feedback{padding:20px;border:1px solid #b7c5aa;background:var(--soft);border-radius:16px;margin:24px 0}.study-feedback p{margin-bottom:0}.study-feedback.wrong{background:var(--gold-surface);border-color:#bca569}
+    .score-value{font-size:3.5rem;font-weight:600;letter-spacing:-.06em;margin:16px 0 4px;line-height:1.2}.score-value small{font-size:1rem;letter-spacing:0;font-weight:400}
+    .recall-card{text-align:center;min-height:260px;display:flex;flex-direction:column;justify-content:center}.recall-card h3{font-size:1.45rem;font-weight:500}.recall-card .study-icon{margin:0 auto 24px}
+    .reading-card{background:var(--surface);border-radius:20px;padding:24px 20px;border:1px solid #fff;margin-bottom:16px}.reading-card p{line-height:1.75}.reading-card h3{margin-top:24px}.reading-card h3:first-child{margin-top:0}.reading-card blockquote{margin:24px 0 0;border-left:3px solid var(--primary);padding-left:16px;line-height:1.7}
+    .source-button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:56px;padding:16px;border:1px solid var(--border);border-radius:12px;background:#fffdf7d9;color:var(--ink);line-height:1.4}.source-button small{display:block;color:var(--muted);margin-top:4px}.source-button svg{color:var(--gold)}
+    .chat-bubble{padding:20px;border:1px solid #fff;border-radius:18px;background:#fffdf7e6;margin-bottom:16px;overflow-wrap:anywhere}.chat-bubble.user-message{background:var(--soft);margin-left:24px}.chat-bubble p{margin-bottom:0}.chat-bubble .source-button{margin-top:16px}
+    .compact-actions{display:flex;gap:8px;flex-wrap:wrap}.compact-actions button{flex:1;min-width:100px;min-height:48px;background:var(--surface);color:var(--primary);border:1px solid var(--border);padding:12px}
+    .stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}.stat-row .study-card{margin:0;padding:20px 16px}.stat-row strong{display:block;font-size:1.8rem;font-weight:500}.stat-row span{font-size:.8rem;color:var(--muted)}
+    .concept-evidence{margin:16px 0;padding-left:20px}.concept-evidence li{padding-bottom:12px;line-height:1.6}.inline-label{display:flex;gap:12px;align-items:center;margin-bottom:16px}.inline-label svg{color:var(--gold)}
+    .screen-feedback:empty{display:none}.screen-feedback{padding:16px;background:var(--soft);border-radius:12px;font-size:.875rem;line-height:1.5;margin-bottom:24px}.invite-code{display:block;overflow-wrap:anywhere;font:600 1.2rem ui-monospace,monospace;letter-spacing:.06em;padding:16px 0}
+    .prototype-online{margin-top:16px;font-size:.8rem}.prototype-online button{width:100%;min-height:48px;border:1px solid var(--border);background:var(--surface);color:var(--ink);margin-top:8px;padding:12px}
+    .gallery .screen-body{flex:1}.gallery .phone{height:100%}.gallery figure{display:flex;flex-direction:column}.gallery .phone{min-height:844px}
+    .phone[data-large-text=true] .student-tabs{flex-wrap:wrap}.phone[data-large-text=true] .student-tabs button{flex:1 1 30%}
+    @supports not (backdrop-filter:blur(16px)){.study-card,.student-tabs,.chat-bubble{background:var(--surface)}.study-hero{background:var(--primary)}}
+    @media(max-width:760px){.review-tools{justify-items:start;margin-top:16px}.review-tools .view-switch{margin-top:0}.state-list{max-height:none}.stat-row{gap:12px}.review-tools{width:100%}.view-switch{width:auto;max-width:100%}.view-switch button{padding:8px 12px}.student-tabs{gap:0;margin:0 8px 12px}.student-tabs button{min-width:40px}.prototype-online{max-width:390px}.workspace{gap:24px}}
+    @media print{.student-tabs{display:none}}
+
+    .screen-body h2:focus{outline:none}
+    .screen-body form + .study-card{margin-top:24px}
+
+  </style>
+</head>
+<body>
+  <header class="review-header">
+    <div><div class="eyebrow">EduQuest / Learning &amp; teaching</div><h1>Thoughtful teaching. A clearer beginning.</h1><p>Glass edition · Interactive design prototype<br>Instructor and student journeys · All activity is simulated. No data leaves this page.</p></div>
+    <div class="review-tools"><div class="view-switch role-tabs" aria-label="Choose experience"><button type="button" id="instructor-role" aria-pressed="true">Instructor</button><button type="button" id="student-role" aria-pressed="false">Student</button></div><div class="view-switch" aria-label="Preview mode"><button type="button" id="interactive-tab" aria-pressed="true">Try the flow</button><button type="button" id="gallery-tab" aria-pressed="false">All screens</button></div></div>
+  </header>
+  <main>
+    <section class="workspace" id="interactive-view" aria-label="Interactive design preview">
+      <aside class="side"><h2>Explore the experience</h2><nav class="state-list" id="state-list" aria-label="Jump to a prototype state"></nav><button class="reset" id="reset" type="button">Restart preview</button><div class="preview-settings"><label for="device-width">Frame</label><select id="device-width"><option value="390">390 px</option><option value="375">375 px</option><option value="640">Landscape</option></select><label for="text-scale">Text</label><select id="text-scale"><option value="100">100%</option><option value="200">200%</option></select></div><p class="side-note">The original instructor flow, expanded with student learning.<br>Switch role to explore its screens. Sample metadata only; file contents are never read.</p><div class="prototype-online">Scenario controls<button type="button" id="connection-toggle">Go offline</button><button type="button" id="guest-preview">Browse as a guest</button></div></aside>
+      <div class="preview"><div class="phone" id="phone"></div><p class="caption">Scrollable mobile layout · No backend connection</p></div>
+    </section>
+    <section class="gallery" id="gallery" aria-label="All screens for the selected role" hidden></section>
+  </main>
+  <script>
+    const icons={"book": "<path d=\"M12 7v14\" />\n  <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" />", "back": "<path d=\"m12 19-7-7 7-7\" />\n  <path d=\"M19 12H5\" />", "next": "<path d=\"m9 18 6-6-6-6\" />", "file": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />\n  <path d=\"M10 9H8\" />\n  <path d=\"M16 13H8\" />\n  <path d=\"M16 17H8\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "offline": "<path d=\"M12 20h.01\" />\n  <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />\n  <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" />\n  <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" />\n  <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" />\n  <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" />\n  <path d=\"m2 2 20 20\" />", "retry": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" />\n  <path d=\"M3 3v5h5\" />", "wifi": "<path d=\"M12 20h.01\" />\n  <path d=\"M2 8.82a15 15 0 0 1 20 0\" />\n  <path d=\"M5 12.859a10 10 0 0 1 14 0\" />\n  <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />", "battery": "<rect width=\"16\" height=\"10\" x=\"2\" y=\"7\" rx=\"2\" ry=\"2\" />\n  <line x1=\"22\" x2=\"22\" y1=\"11\" y2=\"13\" />\n  <line x1=\"6\" x2=\"6\" y1=\"11\" y2=\"13\" />\n  <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"13\" />\n  <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"13\" />", "today": "<path d=\"M8 2v4\" />\n  <path d=\"M16 2v4\" />\n  <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" />\n  <path d=\"M3 10h18\" />\n  <path d=\"m9 16 2 2 4-4\" />", "courses": "<path d=\"m16 6 4 14\" />\n  <path d=\"M12 6v14\" />\n  <path d=\"M8 8v12\" />\n  <path d=\"M4 4v16\" />", "review": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" />\n  <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" />\n  <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />", "tutor": "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" />\n  <path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" />", "progress": "<path d=\"M12 16v5\" />\n  <path d=\"M16 14v7\" />\n  <path d=\"M20 10v11\" />\n  <path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\" />\n  <path d=\"M4 18v3\" />\n  <path d=\"M8 14v7\" />", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\" />\n  <path d=\"m21 21-4.3-4.3\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" />\n  <circle cx=\"12\" cy=\"8\" r=\"6\" />", "source": "<path d=\"M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" />\n  <path d=\"M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />\n  <polyline points=\"7 10 12 15 17 10\" />\n  <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "user": "<circle cx=\"12\" cy=\"8\" r=\"5\" />\n  <path d=\"M20 21a8 8 0 0 0-16 0\" />", "lock": "<circle cx=\"12\" cy=\"16\" r=\"1\" />\n  <rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\" />\n  <path d=\"M7 10V7a5 5 0 0 1 10 0v3\" />", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" />\n  <path d=\"M2 12h20\" />", "arrow": "<path d=\"M7 7h10v10\" />\n  <path d=\"M7 17 17 7\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <polyline points=\"12 6 12 12 16 14\" />", "idea": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" />\n  <path d=\"M9 18h6\" />\n  <path d=\"M10 22h4\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <circle cx=\"12\" cy=\"12\" r=\"6\" />\n  <circle cx=\"12\" cy=\"12\" r=\"2\" />", "send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" />\n  <path d=\"m21.854 2.147-10.94 10.939\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" />\n  <circle cx=\"12\" cy=\"12\" r=\"3\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" />\n  <path d=\"M20 3v4\" />\n  <path d=\"M22 5h-4\" />\n  <path d=\"M4 17v2\" />\n  <path d=\"M5 18H3\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n  <circle cx=\"9\" cy=\"7\" r=\"4\" />\n  <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n  <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />\n  <polyline points=\"17 8 12 3 7 8\" />\n  <line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />\n  <path d=\"m9 12 2 2 4-4\" />"};
+    const icon=(name)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+        // Additional screens reuse the original mobile frame and glass components.
+    const studentStates=[['student-home','Today · study plan'],['student-courses','My courses'],['student-discover','Discover courses'],['student-course','Course overview'],['student-lesson','Read a lesson'],['student-summary','Chapter summary'],['student-quiz','Retrieval practice'],['student-results','Practice feedback'],['student-review','Flashcard review'],['student-review-done','Review complete'],['student-tutor','Course tutor'],['student-progress','Learning progress'],['student-concept','Concept evidence'],['student-achievements','Milestones'],['student-source','Source passage'],['student-signin','Student sign in'],['student-signup','Create account'],['student-reset','Reset password'],['student-join','Join a course'],['student-settings','Preferences'],['student-downloads','Offline study']];
+    const teachingStates=[['teach-processing','Process material'],['teach-failed','Processing failure'],['teach-draft','Review a draft'],['teach-publish','Publish revision'],['teach-access','Course access'],['teach-insights','Learning insights']];
+    let previewRole='instructor',returnToSource='student-lesson';
+    const freshStudy=()=>({signedIn:true,joined:true,online:true,cached:true,queue:0,sessions:[],ratings:[],qi:0,answers:[],checked:false,card:0,revealed:false,messages:[],notice:'',joinError:'',analytics:true,invite:'PATH-FIND-2026',rotation:0,revoked:false,publicCourse:false,processed:false,approved:false,published:false,draft:'When every edge has the same cost, which strategy finds the shallowest goal?',checks:[false,false,false]});
+    let study=freshStudy();
+    const questions=[
+      {q:'When all edges cost the same, which search finds the shallowest goal?',options:['Breadth-first search','Depth-first search','Any random path'],answer:0,why:'Breadth-first search explores each depth in order. Equal edge costs make the shallowest goal a lowest-cost path.'},
+      {q:'A two-edge route costs 12. A four-edge route costs 7. Which has lower total cost?',options:['The two-edge route','The four-edge route','Both cost the same'],answer:1,why:'The four-edge route costs 7. Fewer steps do not always mean a lower total cost.'},
+      {q:'In A*, what does h(n) represent?',options:['The cost already paid','The number of visited nodes','An estimate of the remaining cost'],answer:2,why:'A* uses f(n) = g(n) + h(n). The heuristic h(n) estimates the cost still ahead.'}
+    ];
+    const cards=[['What does a search frontier hold?','States that have been discovered but have not yet been explored.'],['When does the shallowest goal also have the lowest cost?','When every edge has the same cost.'],['What do g(n) and h(n) mean in A*?','g(n) is the cost so far; h(n) estimates the remaining cost.']];
+    const sx=(label,action,primary=true)=>button(label,'x:'+action,primary);
+    const jump=(label,key,primary=true)=>sx(label,'go:'+key,primary);
+    const card=(content,extra='')=>`<section class="study-card ${extra}">${content}</section>`;
+    const sourceControl=()=>`<button type="button" class="source-button" data-action="x:source">${icon('source')}<span>View source passage<small>Search notes · §2 · sample revision 1</small></span>${icon('next')}</button>`;
+    const fixtureNote=()=>`<p class="quiet">Authored sample content. History and recommendations are illustrative.</p>`;
+    const studentNav=(key)=>`<nav class="student-tabs" aria-label="Student navigation">${[['student-home','today','Today'],['student-courses','courses','Courses'],['student-review','review','Review'],['student-tutor','tutor','Tutor'],['student-progress','progress','Progress']].map(([route,i,label])=>`<button type="button" data-action="x:go:${route}"${key===route?' aria-current="page"':''}>${icon(i)}${label}</button>`).join('')}</nav>`;
+    const needConnection=(action)=>heading('You’re offline',`${action} needs a connection. Cached lessons and practice are still available.`)+actions(sx('Reconnect','reconnect'),jump('Open offline study','student-downloads',false));
+    const needJoin=()=>heading(study.signedIn?'Join to save your practice':'Keep your learning with you','You can read public lessons now. Sign in and join the course to save practice and review activity.')+actions(jump(study.signedIn?'Join course':'Sign in',study.signedIn?'student-join':'student-signin'),jump('Read public lesson','student-lesson',false));
+    function extraScreen(key,prefix){
+      let body='';const student=key.startsWith('student-')&&!(key==='student-source'&&returnToSource.startsWith('teach-'));
+      const unavailable=['student-tutor','student-signin','student-signup','student-reset','student-join'];
+      if(!study.online&&(key.startsWith('teach-')||unavailable.includes(key)))body=needConnection(key==='student-tutor'?'The tutor':'This action');
+      else if(['student-quiz','student-review'].includes(key)&&(!study.signedIn||!study.joined))body=needJoin();
+      else if(!study.online&&!study.cached&&['student-lesson','student-summary','student-quiz','student-review'].includes(key))body=heading('This lesson isn’t downloaded','Reconnect to open it, then keep the published revision for offline study.')+actions(sx('Reconnect','reconnect'));
+      else switch(key){
+        case 'student-home':body=`<p class="small-overline">A little progress, every day</p>`+heading('Make room<br>'.replace('<br>',' ')+'to learn.','One lesson. A few questions. A clearer idea.')+card(`<p class="small-overline">Continue learning · AI foundations</p><h3>Find your way through a problem.</h3><p>Search &amp; problem solving</p><div class="study-meta">${icon('clock')} 8 minute lesson · Chapter 02</div>${jump('Continue lesson '+icon('next'),'student-lesson')}`,'study-hero')+card(`<div class="study-row"><div class="study-icon gold">${icon('review')}</div><div class="grow"><h3>Recall, then reveal</h3><p>3 cards ready to revisit</p></div></div>${jump('Start a short review','student-review',false)}`)+card(`<div class="study-row"><div class="study-icon">${icon('target')}</div><div class="grow"><h3>Revisit path cost</h3><p>One distinction worth another look.</p></div></div>${jump('Why this suggestion?','student-concept',false)}`)+actions(jump('Browse your courses','student-courses',false))+fixtureNote();break;
+        case 'student-courses':body=heading('Your learning, together.','Pick up a course where you left off.')+card(`<div class="inline-label">${icon('book')}<span class="small-overline" style="margin:0">AI foundations</span></div><h3>Artificial Intelligence</h3><p class="study-meta">Chapter 02 · Search &amp; problem solving</p><progress value="2" max="6" aria-label="Illustrative course progress: 2 of 6 chapters">2 of 6</progress><div class="progress-copy"><span>2 of 6 chapters</span><span>Sample history</span></div>${jump('Open course','student-course',false)}`)+actions(jump('Discover a course','student-discover'),jump('Join with an invitation','student-join',false));break;
+        case 'student-discover':body=heading('Follow your curiosity.','Explore a public course before deciding to join.')+`<form data-form="x:search"><label for="${prefix}-search">Find a course</label><input id="${prefix}-search" name="search" placeholder="Try Artificial Intelligence"><div class="actions"><button class="primary" type="submit">${icon('search')} Search courses</button></div></form>`+card(`<span class="pill success">${icon('globe')}Public course</span><h3>Artificial Intelligence</h3><p>Learn how agents search, reason, and choose an action.</p>${jump('Explore course','student-course',false)}`)+`<p class="quiet">One course is available in this preview.</p>`;break;
+        case 'student-course':body=`<span class="pill success">${icon('globe')}Public · published sample</span>`+heading('Artificial Intelligence','A course in making thoughtful decisions with machines.')+card(`<p class="small-overline">Your next chapter</p><h3>Search &amp; problem solving</h3><p>Move from possible paths to informed choices.</p>${jump('Read the lesson','student-lesson')}`)+card(`<h3>In this chapter</h3><p>Lesson, short summary, 3 practice questions, and 3 recall cards.</p>${jump('Read the summary','student-summary',false)}${jump('Ask the course tutor','student-tutor',false)}`)+(!study.joined?actions(jump('Join to save your progress','student-join')):'')+`<p class="quiet">Other planned chapters: agents, knowledge, and learning. These outlines are not included in this preview.</p>`;break;
+        case 'student-lesson':body=`<p class="small-overline">Chapter 02 · 8 min</p>`+heading('Search & problem solving','A good next step starts with understanding the choices.')+`<article class="reading-card"><h3>Start with a state space.</h3><p>Each state is a possible situation. Each action connects it to another. A search strategy decides which possibilities to explore next.</p><h3>Fewest steps or lowest cost?</h3><p><strong>Breadth-first search</strong> explores one depth level at a time. With equal edge costs, the shallowest goal is also a lowest-cost path.</p><p><strong>Uniform-cost search</strong> follows accumulated cost instead. A path with more steps can still cost less.</p><h3>Add an informed estimate.</h3><p>A* ranks a node using <strong>f(n) = g(n) + h(n)</strong>: the cost so far plus an estimate of the remaining cost.</p><blockquote>A two-edge route costs 12. A four-edge route costs 7. Which measure should guide your search?</blockquote></article>`+sourceControl()+actions(sx('Try retrieval practice','start-quiz'),jump('Read a short summary','student-summary',false))+fixtureNote();break;
+        case 'student-summary':body=heading('Three ideas to keep.','Search & problem solving · chapter summary')+card(`<div class="inline-label">${icon('idea')}<h3>1. Keep a frontier</h3></div><p>It holds discovered states that have not yet been explored.</p>`)+card('<h3>2. Separate steps from cost</h3><p>The shortest sequence of actions is not always the cheapest path.</p>')+card('<h3>3. Estimate the road ahead</h3><p>A* combines the cost so far with a heuristic estimate.</p>')+sourceControl()+actions(sx('Check what you remember','start-quiz'));break;
+        case 'student-quiz':{const q=questions[study.qi];body=`<p class="small-overline">Practice · ${study.qi+1} of ${questions.length}</p>`+heading('Try it from memory.','Choose an answer, then check the explanation.')+`<form data-form="x:answer"><fieldset class="study-question"><legend>${q.q}</legend>${q.options.map((o,i)=>`<label class="study-option"><input type="radio" name="answer" value="${i}" required ${study.answers[study.qi]===i?'checked':''} ${study.checked?'disabled':''}><span>${o}</span></label>`).join('')}</fieldset>${study.checked?`<div class="study-feedback ${study.answers[study.qi]===q.answer?'':'wrong'}" role="status"><h3>${study.answers[study.qi]===q.answer?'That’s right.':'A useful distinction.'}</h3><p>${q.why}</p></div>`+sourceControl()+actions(sx(study.qi===2?'See practice result':'Next question','next-question')):`<button class="primary" type="submit">Check answer</button>`}</form>`;break;}
+        case 'student-results':{const score=study.answers.reduce((n,a,i)=>n+(a===questions[i].answer),0);body=heading('A clearer picture.','Practice gives you something useful to build on.')+card(`<p class="small-overline">This practice session</p><div class="score-value">${score}<small> / ${study.answers.length} answered</small></div><p>${study.answers.length?'Your choices in this visit. A quiz score is not a mastery estimate.':'Complete the practice to see your result.'}</p>`)+card(`<div class="study-row"><div class="study-icon gold">${icon('review')}</div><div><h3>Give it time, then return.</h3><p>Revisit the ideas with recall cards.</p></div></div>`)+actions(jump('Review the ideas','student-review'),jump('See your learning activity','student-progress',false),sx('Practice again','start-quiz',false));break;}
+        case 'student-review':{const c=cards[study.card];body=`<p class="small-overline">Recall · ${study.card+1} of ${cards.length}</p>`+heading('Pause. Recall. Reveal.','Say the idea to yourself before turning the card.')+card(`<div class="study-icon gold">${icon(study.revealed?'idea':'review')}</div><p class="small-overline">${study.revealed?'Answer':'Think first'}</p><h3>${c[study.revealed?1:0]}</h3>`,'recall-card')+(study.revealed?`<p class="study-meta">How did recalling it feel? This is your self-report.</p><div class="compact-actions">${['Again','With effort','Easily'].map(x=>sx(x,'rate:'+x,false)).join('')}</div>`:actions(sx('Reveal answer','reveal')));break;}
+        case 'student-review-done':body=`<div class="empty-icon">${icon('check')}</div>`+heading('A small return. A stronger connection.','You have revisited the three ideas in this chapter.')+card(`<h3>${study.ratings.length} recall ratings this visit</h3><p>The next return is shown as tomorrow for this preview. Your future schedule will depend on the selected research and scheduling rules.</p>`)+actions(jump('Back to your day','student-home'),sx('Review again','restart-review',false));break;
+        case 'student-tutor':body=`<p class="small-overline">Grounded in your course</p>`+heading('Untangle an idea.','Ask about the chapter and see the passage behind the answer.')+`<p class="quiet" style="margin-bottom:24px">Scripted tutor preview · no model connected</p><div aria-live="polite">${study.messages.map(m=>`<div class="chat-bubble ${m.role==='You'?'user-message':''}"><span class="small-overline">${m.role}</span><p>${esc(m.text)}</p>${m.source?sourceControl():''}</div>`).join('')}</div><div class="compact-actions">${sx('Why not count steps?','ask:Why not count steps?',false)}${sx('What is a heuristic?','ask:What is a heuristic?',false)}${sx('Ask outside the sources','ask:Explain quantum mechanics',false)}</div><form data-form="x:ask" style="margin-top:24px"><label for="${prefix}-question">Your question</label><textarea id="${prefix}-question" name="question" placeholder="What would you like to understand?" required maxlength="500"></textarea><div class="actions"><button class="primary" type="submit">${icon('send')} Ask the tutor</button></div></form>`;break;
+        case 'student-progress':body=heading('See what is taking shape.','Reflect on practice, then choose what to revisit.')+`<div class="stat-row">${card(`<strong>${study.sessions.length}</strong><span>Practice sessions<br>in this visit</span>`)}${card(`<strong>${study.ratings.length}</strong><span>Recall ratings<br>in this visit</span>`)}</div>`+card(`<p class="small-overline">Sample earlier activity</p><h3>Path cost needs another look</h3><p>1 of 3 earlier sample answers was correct. That is a reason to revisit, not a measure of ability.</p>${jump('Explore the evidence','student-concept',false)}`)+card(`<h3>Your practice history</h3>${study.sessions.length?study.sessions.map(s=>`<p>${s.score}/3 correct · ${s.offline?'completed offline':'completed online'}</p>`).join(''):'<p>Finish a practice session to see a result here.</p>'}`)+actions(jump('View milestones','student-achievements',false))+fixtureNote();break;
+        case 'student-concept':body=`<p class="small-overline">Concept · Path cost</p>`+heading('Why revisit this idea?','A recommendation should have a reason you can inspect.')+card('<h3>The evidence so far</h3><ul class="concept-evidence"><li>1 of 3 earlier sample answers was correct.</li><li>The missed answers confused the fewest steps with the lowest cost.</li><li>More practice is needed before drawing a strong conclusion.</li></ul><p class="study-meta">Illustrative history. No knowledge-tracing model has run.</p>')+actions(jump('Revisit the explanation','student-lesson'),sx('Try a short practice','start-quiz',false));break;
+        case 'student-achievements':body=heading('Celebrate the work.','Small moments that support the way you learn.')+card(`<div class="study-row"><div class="study-icon gold">${icon('award')}</div><div><h3>The thoughtful return</h3><p>Come back to an idea and try again.</p></div></div><p class="quiet">Sample milestone · reward rules remain open.</p>`)+card(`<h3>Practice first</h3><p>${study.sessions.length?'You completed a practice session in this visit.':'Complete your first practice session in this visit.'}</p>`)+actions(jump('Back to your study plan','student-home'));break;
+        case 'student-source':body=`<span class="pill">${icon('source')}Published sample · revision 1</span>`+heading('See the supporting passage.','AI foundations / Search notes / §2')+`<article class="reading-card"><h3>Search and path cost</h3><p>A frontier holds discovered states awaiting exploration. Breadth-first search expands nodes in increasing depth. When edge costs are equal, a shallowest goal gives a lowest-cost path.</p><p>When costs vary, a route with more steps may cost less. Uniform-cost search compares accumulated cost.</p><p>A* uses f(n) = g(n) + h(n): cost so far plus estimated remaining cost.</p></article><p class="quiet">Authored teaching fixture for this prototype. This passage is not extracted from an uploaded PDF or attributed to a research paper.</p>`+actions(jump('Back to where you were',returnToSource));break;
+        case 'student-signin':case 'student-signup':body=`<div class="brand-art" aria-hidden="true"><div class="book-layer">${icon('file')}</div><div class="book-layer front">${icon('book')}</div></div>`+heading(key==='student-signup'?'Make space for learning.':'Welcome back.','Use the sample account to explore the study flow.')+`<form data-form="x:signin"><div class="fields"><div class="field"><label for="${prefix}-email">Email</label><input id="${prefix}-email" name="email" type="email" value="learner@example.com" autocomplete="off" required></div><div class="field"><label for="${prefix}-password">Password</label><input id="${prefix}-password" name="password" type="password" value="sample-password" autocomplete="off" required minlength="8"></div></div><p class="quiet">Simulation only. Please use the sample credentials.</p><div class="actions"><button class="primary" type="submit">${key==='student-signup'?'Create sample account':'Sign in'}</button></div></form>`+actions(jump('Forgot password?','student-reset',false),jump(key==='student-signup'?'Already have an account?':'Create an account',key==='student-signup'?'student-signin':'student-signup',false),sx('Explore public lessons','guest',false));break;
+        case 'student-reset':body=heading('Find your way back.','Enter the sample email to preview account recovery.')+`<form data-form="x:reset"><label for="${prefix}-email">Email</label><input id="${prefix}-email" name="email" type="email" value="learner@example.com" required><div class="actions"><button class="primary" type="submit">Send recovery link</button></div></form>`+actions(jump('Back to sign in','student-signin',false));break;
+        case 'student-join':body=heading('A course, one invitation away.','Join a public course or use a private invitation.')+(!study.signedIn?actions(jump('Sign in to join','student-signin')):card(`<h3>Artificial Intelligence</h3><p>Public course · sign-in alone does not create membership.</p>${sx(study.joined?'Already joined':'Join public course','join-public')}`)+`<form data-form="x:join"><label for="${prefix}-invite">Private course code</label><input id="${prefix}-invite" name="invite" placeholder="xxxx-xxxx-xxxx" aria-describedby="${prefix}-hint" required><p class="field-hint" id="${prefix}-hint">Sample code: ${esc(study.invite)}${study.revoked?' (revoked)':''}</p>${study.joinError?`<p class="field-error" role="alert">${esc(study.joinError)}</p>`:''}<div class="actions"><button class="primary" type="submit">Join private course</button></div></form>`);break;
+        case 'student-settings':body=heading('Make this space yours.','Your preferences for learning and teaching.')+card(`<div class="study-row"><div class="study-icon">${icon('user')}</div><div><h3>${study.signedIn?'Sample learner':'Guest reader'}</h3><p>Roles belong to each course.</p></div></div>`)+`<form data-form="x:preferences"><label class="study-check"><input name="analytics" type="checkbox" ${study.analytics?'checked':''}><span>Optional product analytics</span></label><p class="quiet">You can opt out here. Required course progress and research participation are separate. This preview collects nothing.</p><div class="actions"><button class="primary" type="submit">Save preference</button></div></form>`+actions(jump('Offline study','student-downloads',false),sx('Switch to teaching','teaching',false),sx(study.signedIn?'Sign out of sample account':'Sign in',study.signedIn?'signout':'go:student-signin',false));break;
+        case 'student-downloads':body=heading('Keep a little learning close.','Open downloaded, published material when you’re offline.')+card(`<div class="study-row"><div class="study-icon">${icon('download')}</div><div><h3>Search &amp; problem solving</h3><p>${study.cached?'Published sample revision 1 · available':'Not downloaded'}</p></div></div>${sx(study.cached?'Remove download':'Download lesson',study.cached?'remove-cache':'cache',false)}`)+card(`<h3>${study.queue} pending activities</h3><p>Offline quiz and recall activity waits here until a connection returns.</p>${sx(study.online?'Sync now':'Reconnect to sync',study.online?'sync':'reconnect')}`)+actions(sx(study.online?'Preview offline mode':'Reconnect',study.online?'disconnect':'reconnect',false))+`<p class="quiet">This preview keeps its queue in memory. Reloading clears it.</p>`;break;
+        case 'teach-processing':body=`<span class="pill">${icon('file')}File received</span>`+heading('Prepare the source.','Receipt, parsing, and generation are separate steps.')+file()+card(`<ol class="concept-evidence"><li>Validate the material.</li><li>Parse and retain source references.</li><li>Prepare a draft for instructor review.</li></ol><p class="quiet">These steps are simulated. No file content is read or sent anywhere.</p>`)+actions(sx('Preview generated draft','generate'),jump('Inspect a failure state','teach-failed',false));break;
+        case 'teach-failed':body=`<div class="empty-icon">${icon('retry')}</div>`+heading('We couldn’t process this file.','The original remains private. Retry processing or select another material.')+file()+actions(jump('Retry processing','teach-processing'),jump('Choose another material','selected',false));break;
+        case 'teach-draft':body=`<span class="pill">${icon('shield')}Private draft</span>`+heading('Teach with confidence.','Check the source, learning purpose, and question before approving.')+`<form data-form="x:approve"><label for="${prefix}-draft">Practice question</label><textarea id="${prefix}-draft" name="draft" required>${esc(study.draft)}</textarea><p class="study-meta">Sample answer: breadth-first search.<br>Learning purpose: distinguish depth from path cost.</p>${sourceControl()}${['The source supports the answer.','The question serves the learning objective.','The wording and answer are clear.'].map((x,i)=>`<label class="study-check"><input type="checkbox" name="check${i}" required ${study.checks[i]?'checked':''}><span>${x}</span></label>`).join('')}<div class="actions"><button class="primary" type="submit">Approve this revision</button>${sx('Request a revision','revise',false)}${sx('Reject draft','reject',false)}</div></form>`+fixtureNote();break;
+        case 'teach-publish':body=heading(study.published?'Ready for your learners.':'Make this revision available.',study.published?'The reviewed sample is now marked published.':'Only an approved revision can be published.')+card(`<div class="inline-label">${icon(study.approved?'check':'lock')}<h3>${study.approved?'Instructor approval recorded':'Review required'}</h3></div><p>Search &amp; problem solving · sample revision 1</p>`)+actions(study.approved?sx(study.published?'View student lesson':'Publish revision',study.published?'go:student-lesson':'publish'):jump('Review the draft','teach-draft'),jump('Manage course access','teach-access',false));break;
+        case 'teach-access':body=heading('Share the course thoughtfully.','New courses start private. Invite learners when you’re ready.')+card(`<div class="inline-label">${icon(study.publicCourse?'globe':'lock')}<h3>${study.publicCourse?'Public course':'Private course'}</h3></div><p>${study.publicCourse?'Published content can be read without joining.':'Learners need an invitation and an account to join.'}</p>${sx(study.publicCourse?'Make private':'Make public','visibility',false)}`)+card(`<h3>Reusable invitation</h3><code class="invite-code">${esc(study.invite)}</code><p>${study.revoked?'Revoked. Rotate to create a new invitation.':'Valid until revoked or rotated.'}</p><div class="compact-actions">${sx('Rotate code','rotate',false)}${sx('Revoke code','revoke',false)}</div>`)+card('<h3>Course roles</h3><p>This course may have multiple instructors. One person may also learn in the same course.</p><p class="quiet">Member administration is not implemented in this preview.</p>')+actions(jump('View learning insights','teach-insights',false));break;
+        case 'teach-insights':body=heading('Notice where support helps.','Aggregate sample evidence for this course.')+card('<p class="small-overline">Illustrative course activity</p><h3>Path cost</h3><p>6 of 10 sample attempts missed the distinction between fewest steps and lowest cost.</p><p>Consider reviewing the explanation before adding more questions.</p>')+card('<h3>Evidence has limits.</h3><p>These fictional counts demonstrate the view. They are not participant data, research results, or a mastery estimate.</p>')+actions(jump('Review the learning material','teach-draft'));break;
+      }
+      const notice=study.notice?`<p class="screen-feedback" role="status">${esc(study.notice)}</p>`:'';
+      const banner=!study.online?`<div class="notice" style="margin:0 0 24px">${icon('offline')} Offline preview · ${study.queue} pending</div>`:'';
+      const top=`<div class="brand">${icon('book')}EduQuest</div><button type="button" class="back" data-action="x:${student?'go:student-settings':'go:teach-access'}" aria-label="${student?'Open student preferences':'Open course access'}">${icon(student?'user':'users')}</button>`;
+      return `<div class="safe-top" aria-hidden="true"><span>9:41</span><span class="system-icons">${icon(study.online?'wifi':'offline')}${icon('battery')}</span></div><nav class="app-nav" aria-label="App navigation">${top}</nav><section class="screen-body">${banner}${notice}${body}</section>${student?studentNav(key):''}`;
+    }
+    function askTutor(question){
+      study.messages.push({role:'You',text:question});
+      let text='The sample course passage does not support an answer to that question. Try asking about search, path cost, or heuristics.',source=false;
+      if(/\b(cost|steps|breadth|uniform)\b/i.test(question)){text='Counting steps works when edge costs are equal. If they differ, compare total path cost: four edges costing 7 beat two edges costing 12.';source=true;}
+      else if(/\b(heuristic|a\*|h\(n\))\b/i.test(question)){text='A heuristic estimates remaining cost. A* combines it with cost so far: f(n) = g(n) + h(n).';source=true;}
+      study.messages.push({role:'Tutor · scripted sample',text,source});show('student-tutor');
+    }
+    function extraAction(action){
+      study.notice='';
+      if(action.startsWith('go:')){show(action.slice(3));return;}
+      if(action==='source'){returnToSource=state;show('student-source');return;}
+      if(action.startsWith('ask:')){if(!study.online){show('student-tutor');return;}askTutor(action.slice(4));return;}
+      if(action==='start-quiz'){study.qi=0;study.answers=[];study.checked=false;show('student-quiz');return;}
+      if(action==='next-question'){if(!study.checked)return;if(study.qi<2){study.qi++;study.checked=false;show('student-quiz');}else{study.sessions.push({score:study.answers.reduce((n,a,i)=>n+(a===questions[i].answer),0),offline:!study.online});if(!study.online)study.queue++;show('student-results');}return;}
+      if(action==='reveal'){study.revealed=true;show('student-review');return;}
+      if(action.startsWith('rate:')){if(!study.revealed)return;study.ratings.push(action.slice(5));if(!study.online)study.queue++;study.revealed=false;if(study.card<2){study.card++;show('student-review');}else{study.card=0;show('student-review-done');}return;}
+      if(action==='restart-review'){study.card=0;study.revealed=false;show('student-review');return;}
+      if(action==='guest'||action==='signout'){study=freshStudy();study.signedIn=false;study.joined=false;study.cached=false;show(action==='guest'?'student-discover':'student-signin');return;}
+      if(action==='teaching'){study.online=true;show('signin');return;}
+      if(action==='disconnect'){study.online=false;show(state);return;}
+      if(action==='reconnect'){study.online=true;study.notice='Connected. Pending activity can be synced in Offline study.';show(state);return;}
+      if(action==='remove-cache'){study.cached=false;show('student-downloads');return;}
+      if(action==='cache'){if(study.online){study.cached=true;study.notice='Published sample saved for this visit.';}else study.notice='Reconnect to download this lesson.';show('student-downloads');return;}
+      if(action==='sync'){if(study.online){study.queue=0;study.notice='Sample activity synced. No server was contacted.';}show('student-downloads');return;}
+      if(!study.online){show(state);return;}
+      if(action==='join-public'){if(!study.signedIn){show('student-signin');return;}study.joined=true;study.notice='You joined the public course.';show('student-course');return;}
+      if(action==='generate'){study.processed=true;study.approved=false;study.published=false;study.checks=[false,false,false];show('teach-draft');return;}
+      if(action==='revise'||action==='reject'){study.approved=false;study.published=false;study.checks=[false,false,false];study.notice=action==='revise'?'Revision requested. The draft remains private.':'Draft rejected. It has not been published.';show('teach-processing');return;}
+      if(action==='publish'){if(study.approved){study.published=true;study.notice='Approved sample revision published.';}show('teach-publish');return;}
+      if(action==='visibility'){study.publicCourse=!study.publicCourse;show('teach-access');return;}
+      if(action==='rotate'){study.rotation++;study.invite=`TREE-COST-${String(2026+study.rotation).padStart(4,'0')}`;study.revoked=false;study.notice='Invitation rotated. The previous code is no longer valid.';show('teach-access');return;}
+      if(action==='revoke'){study.revoked=true;study.notice='Invitation revoked.';show('teach-access');return;}
+    }
+    function extraSubmit(form){
+      study.notice='';if(!study.online&&!['x:answer','x:preferences'].includes(form.dataset.form)){show(state);return;}
+      if(form.dataset.form==='x:answer'){if(study.checked||!study.signedIn||!study.joined)return;const selected=form.querySelector('input[name=answer]:checked');if(!selected)return;study.answers[study.qi]=Number(selected.value);study.checked=true;show('student-quiz');}
+      if(form.dataset.form==='x:signin'){study.signedIn=true;study.notice='Sample sign-in complete. Join the course to save learning activity.';show(study.joined?'student-home':'student-join');}
+      if(form.dataset.form==='x:reset'){study.notice='Recovery confirmation preview. No email has been sent.';show('student-reset');}
+      if(form.dataset.form==='x:search'){study.notice=/ai|artificial|intelligence/i.test(form.elements.search.value)?'One sample course matches your search.':'No other sample courses are available. Try Artificial Intelligence.';show('student-discover');}
+      if(form.dataset.form==='x:ask')askTutor(form.elements.question.value.trim());
+      if(form.dataset.form==='x:join'){const code=form.elements.invite.value.trim().toUpperCase();if(study.signedIn&&!study.revoked&&code===study.invite){study.joined=true;study.joinError='';study.notice='Private invitation accepted in this preview.';show('student-course');}else{study.joinError='This code is invalid or revoked. Check the code with your instructor.';show('student-join');}}
+      if(form.dataset.form==='x:preferences'){study.analytics=form.elements.analytics.checked;study.notice='Preference saved for this visit. No analytics is collected.';show('student-settings');}
+      if(form.dataset.form==='x:approve'){study.draft=form.elements.draft.value.trim();study.checks=[0,1,2].map(i=>form.elements['check'+i].checked);if(study.draft&&study.checks.every(Boolean)){study.approved=true;study.published=false;show('teach-publish');}}
+    }
+
+    const instructorStates=[['signin','Sign in'],['courses','Your courses'],['create','Create course'],['course','Course materials'],['selected','Confirm upload'],['uploading','Uploading'],['received','Upload received'],['offline','Offline'],['failed','Upload interrupted'],['validation','Name required'],['createdList','Course created'],['uploadedList','Material uploaded']];
+    const states=[...instructorStates,...teachingStates,...studentStates];
+    const activeStates=()=>previewRole==='student'?studentStates:[...instructorStates,...teachingStates];
+    let state='signin',courseName='Artificial Intelligence',courseCode='AI 101',hasUpload=false,hasCourse=false,uploadTimer;
+    let fileName='Introduction to AI.pdf',fileSize='2.4 MB',fileError='';
+    let courses=[],activeCourse=-1;
+    const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const button=(label,action,primary=true)=>`<button type="button" class="${primary?'primary':'secondary'}" data-action="${action}">${label}</button>`;
+    const file=()=>`<div class="file">${icon('file')}<div><strong>${esc(fileName)}</strong><small>${esc(fileName.split('.').pop().toUpperCase())} · ${esc(fileSize)}</small></div></div>`;
+    const heading=(title,description)=>`<h2 tabindex="-1">${esc(title)}</h2><p class="lead">${description}</p>`;
+    const actions=(...items)=>`<div class="actions">${items.join('')}</div>`;
+    function instructorScreen(key,prefix) {
+      const backMap={create:'courses',course:'createdList',selected:'course',uploading:'selected',received:'uploadedList',offline:'selected',failed:'selected',validation:'courses'};
+      const top=backMap[key]?`<button type="button" class="back" data-action="${backMap[key]}">${icon('back')}Back</button><span class="role">EduQuest</span>`:`<div class="brand">${icon('book')}EduQuest</div><span class="role">Instructor</span>`;
+      let body='';
+      if(key==='signin') body=`<div class="brand-art" aria-hidden="true"><div class="book-layer">${icon('file')}</div><div class="book-layer front">${icon('book')}</div></div><p class="small-overline">Your space to teach</p><h2 class="signin-title" tabindex="-1">Good teaching<br>starts here.</h2><p class="lead">Welcome back. Let’s prepare your next course.</p><form data-form="signin"><div class="fields"><div class="field"><label for="${prefix}-email">Email</label><input id="${prefix}-email" name="email" type="email" value="instructor@example.com" autocomplete="off" required></div><div class="field"><label for="${prefix}-password">Password</label><div class="password"><input id="${prefix}-password" name="password" type="password" value="demo-password" autocomplete="off" required><button type="button" data-action="password" aria-label="Show password">Show</button></div></div></div><div class="actions"><button class="primary" type="submit">Sign in ${icon('next')}</button></div></form>`;
+      if(key==='courses') body=heading('Your courses','Keep your teaching materials in one place.')+`<div class="empty"><div class="empty-icon">${icon('book')}</div><h3>Your first course starts here</h3><p>Create a course, then add its materials.</p></div>`+actions(button('Create course','create'));
+      if(key==='create'||key==='validation') body=heading('Create a course','Start with a name. You can add materials next.')+`<form data-form="create"><div class="fields"><div class="field"><label for="${prefix}-name">Course name</label><input id="${prefix}-name" name="courseName" placeholder="e.g. Artificial Intelligence" value="${key==='validation'?'':esc(courseName)}" ${key==='validation'?`aria-invalid="true" aria-describedby="${prefix}-error"`:''}><p class="field-error" id="${prefix}-error" ${key==='validation'?'':'hidden'}>Enter a course name to continue.</p></div><div class="field"><label for="${prefix}-code">Course code <span class="role">(optional)</span></label><input id="${prefix}-code" name="courseCode" placeholder="e.g. AI 101" value="${esc(courseCode)}"></div></div><div class="actions"><button class="primary" type="submit">Create course</button></div></form>`;
+      if(key==='course') body=heading(courseName,esc(courseCode)||'Course materials')+`<h3 class="section-title">Materials</h3><div class="empty"><div class="empty-icon">${icon('file')}</div><h3>No materials yet</h3><p>Add a file to begin preparing your course.</p></div>`+actions(button('Add material','selected'))+`<p class="quiet">PDF, PPTX, DOCX, TXT or Markdown · Up to 50 MB per file</p>`;
+      if(key==='selected') body=`<p class="small-overline">Course materials</p>`+heading('Ready to upload?',`To ${esc(courseName)}`)+file()+`<input type="file" id="${prefix}-file" accept=".pdf,.pptx,.docx,.txt,.md,.markdown" hidden><button type="button" class="secondary" data-action="chooseFile">Choose another file</button><p class="quiet">PDF, PPTX, DOCX, TXT or Markdown · Up to 50 MB</p>${fileError?`<p class="field-error selected-error" role="alert">${esc(fileError)}</p>`:''}`+actions(button('Upload material','uploading'),button('Cancel','course',false))+`<p class="quiet">Only instructors in this course can access the original file.</p>`;
+      if(key==='uploading') body=heading('Uploading material','Keep this screen open while your file uploads.')+file()+`<div role="status" aria-live="polite"><progress max="100" value="64" aria-label="Upload progress">64%</progress><div class="progress-copy"><span>Uploading</span><span>64%</span></div></div>`+actions(button('Cancel upload','selected',false));
+      if(key==='received') body=`<span class="pill success">${icon('check')}Upload received</span>`+heading('Your file is saved','Processing has not started. The material is not available to students yet.')+file()+actions(button('Back to courses','uploadedList'),jump('Preview processing and review','teach-processing',false));
+      if(key==='offline') body=`<div class="empty-icon">${icon('offline')}</div>`+heading('You’re offline','Reconnect to upload your material. Your file selection is still here.')+file()+actions(button('Try again','selected'),button('Back to course','course',false));
+      if(key==='failed') body=`<div class="empty-icon">${icon('retry')}</div>`+heading('Upload interrupted','Your file did not finish uploading. Try the upload again.')+file()+actions(button('Retry upload','uploading'),button('Back to course','course',false));
+      if(key==='createdList'||key==='uploadedList') {
+        const rows=prefix==='live'&&courses.length?courses:[{name:courseName||'Artificial Intelligence',code:courseCode,uploaded:key==='uploadedList'}];
+        body=heading('Your courses','Choose a course to manage its materials.')+rows.map((c,i)=>`<button type="button" class="course-row" data-action="openCourse" data-course="${i}"><span class="course-text"><strong>${esc(c.name)}</strong><small>${esc(c.code)}${c.code?' · ':''}${c.uploaded?'1 material · Processing not started':'No materials yet'}</small></span>${icon('next')}</button>`).join('')+actions(button('Create course','create'));
+      }
+      return `<div class="safe-top" aria-hidden="true"><span>9:41</span><span class="system-icons">${icon('wifi')}${icon('battery')}</span></div><nav class="app-nav" aria-label="App navigation">${top}</nav><section class="screen-body">${body}</section>`;
+    }
+    function screen(key,prefix){return key.startsWith('student-')||key.startsWith('teach-')?extraScreen(key,prefix):instructorScreen(key,prefix);}
+    function renderStateList(){
+      document.getElementById('state-list').innerHTML=activeStates().map(([key,title],i)=>`<button type="button" data-state="${key}" aria-current="${key===state}"><span class="num">${String(i+1).padStart(2,'0')}</span>${title}</button>`).join('');
+      document.getElementById('student-role').setAttribute('aria-pressed',String(previewRole==='student'));
+      document.getElementById('instructor-role').setAttribute('aria-pressed',String(previewRole==='instructor'));
+      document.getElementById('connection-toggle').textContent=study.online?'Go offline':'Reconnect';
+    }
+    function show(key,focus=true) {
+      if(!states.some(s=>s[0]===key))key='signin';
+      previewRole=key.startsWith('student-')?'student':'instructor';
+      if(key==='student-source'&&returnToSource.startsWith('teach-'))previewRole='instructor';
+      if(location.hash!=='#'+key)history.pushState(null,'','#'+key);
+
+      clearTimeout(uploadTimer); state=key;renderStateList();
+      document.getElementById('phone').innerHTML=screen(key,'live');
+      document.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.state===key)));
+      if(focus)document.querySelector('#phone h2')?.focus({preventScroll:true});
+      if(key==='received'){hasUpload=true;if(courses[activeCourse])Object.assign(courses[activeCourse],{uploaded:true,fileName,fileSize});}
+      if(key==='uploading')uploadTimer=setTimeout(()=>show('received'),2200);
+    }
+    document.getElementById('state-list').addEventListener('click',e=>{const b=e.target.closest('[data-state]');if(b)show(b.dataset.state);});
+    document.getElementById('phone').addEventListener('click',e=>{
+      const b=e.target.closest('[data-action]'); if(!b)return;
+      if(b.dataset.action==='openCourse'){
+        const c=courses[Number(b.dataset.course)];
+        if(c){activeCourse=Number(b.dataset.course);courseName=c.name;courseCode=c.code;hasUpload=c.uploaded;fileName=c.fileName||'Introduction to AI.pdf';fileSize=c.fileSize||'2.4 MB';}
+        show(c?(c.uploaded?'received':'course'):(state==='uploadedList'?'received':'course'));return;
+      }
+      if(b.dataset.action==='chooseFile'){document.getElementById('live-file').click();return;}
+      if(b.dataset.action==='password') { const input=b.previousElementSibling; const revealed=input.type==='password'; input.type=revealed?'text':'password'; b.textContent=revealed?'Hide':'Show'; b.setAttribute('aria-label',revealed?'Hide password':'Show password'); return; }
+      let next=b.dataset.action;
+      if(next==='courses'&&hasCourse)next=hasUpload?'uploadedList':'createdList';
+      if(next==='create'&&hasCourse){courseName='';courseCode='';}
+      if(next==='uploading'&&fileError){show('selected');return;}
+      show(next);
+    });
+    document.getElementById('phone').addEventListener('submit',e=>{
+      e.preventDefault(); const form=e.target;
+      if(form.dataset.form==='signin') { show('courses'); return; }
+      const name=form.elements.courseName.value.trim(); courseCode=form.elements.courseCode.value.trim();
+      if(!name){courseName='';show('validation',false);document.getElementById('live-name').focus();return;}
+      study.publicCourse=false;study.approved=false;study.published=false;study.checks=[false,false,false];courseName=name;hasCourse=true;hasUpload=false;courses.push({name,code:courseCode,uploaded:false});activeCourse=courses.length-1;show('course');
+    });
+    function setMode(gallery) {
+      clearTimeout(uploadTimer);
+      document.getElementById('interactive-view').hidden=gallery;
+      document.getElementById('gallery').hidden=!gallery;
+      document.getElementById('interactive-tab').setAttribute('aria-pressed',String(!gallery));
+      document.getElementById('gallery-tab').setAttribute('aria-pressed',String(gallery));
+      if(gallery) document.getElementById('gallery').innerHTML=activeStates().map(([key,title],i)=>`<figure><figcaption>${String(i+1).padStart(2,'0')} / ${title}</figcaption><div class="phone" inert>${screen(key,`gallery-${key}`)}</div></figure>`).join('');
+      else show(state,false);
+    }
+    document.getElementById('gallery-tab').addEventListener('click',()=>setMode(true));
+    document.getElementById('interactive-tab').addEventListener('click',()=>setMode(false));
+    document.getElementById('reset').addEventListener('click',()=>{study=freshStudy();courseName='Artificial Intelligence';courseCode='AI 101';hasUpload=false;hasCourse=false;courses=[];activeCourse=-1;fileName='Introduction to AI.pdf';fileSize='2.4 MB';fileError='';show('signin');});
+    document.getElementById('phone').addEventListener('change',e=>{
+      if(e.target.type!=='file')return;
+      const f=e.target.files[0];if(!f)return;
+      const ext=f.name.split('.').pop().toLowerCase();
+      if(!['pdf','pptx','docx','txt','md','markdown'].includes(ext))fileError='Choose a PDF, PPTX, DOCX, TXT or Markdown file.';
+      else if(f.size>50*1024*1024)fileError='This file is too large. Choose a file under 50 MB.';
+      else if(f.size===0)fileError='This file is empty. Choose a file with content.';
+      else {fileError='';fileName=f.name;fileSize=f.size<1024*1024?`${Math.max(1,Math.round(f.size/1024))} KB`:`${(f.size/1024/1024).toFixed(1)} MB`;}
+      show('selected');
+    });
+    document.getElementById('device-width').addEventListener('change',e=>{document.getElementById('phone').style.width=`min(${e.target.value}px, 100%)`;document.getElementById('phone').style.minHeight=e.target.value==='640'?'390px':'844px';});
+    document.getElementById('text-scale').addEventListener('change',e=>{document.documentElement.style.fontSize=`${16*Number(e.target.value)/100}px`;document.getElementById('phone').dataset.largeText=String(e.target.value==='200');});
+    window.addEventListener('beforeprint',()=>{document.getElementById('gallery').innerHTML=activeStates().map(([key,title])=>`<figure><figcaption>${title}</figcaption><div class="phone" inert>${screen(key,`print-${key}`)}</div></figure>`).join('');});
+    document.getElementById('phone').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||!b.dataset.action.startsWith('x:'))return;e.preventDefault();e.stopImmediatePropagation();extraAction(b.dataset.action.slice(2));},true);
+    document.getElementById('phone').addEventListener('submit',e=>{if(!e.target.dataset.form?.startsWith('x:'))return;e.preventDefault();e.stopImmediatePropagation();extraSubmit(e.target);},true);
+    document.getElementById('phone').addEventListener('input',e=>{if(e.target.closest('[data-form="x:approve"]')){study.approved=false;study.published=false;study.draft=e.target.form.elements.draft.value;study.checks=[0,1,2].map(i=>e.target.form.elements['check'+i].checked);}});
+    document.getElementById('student-role').addEventListener('click',()=>{study.notice='';show('student-home');setMode(false);});
+    document.getElementById('instructor-role').addEventListener('click',()=>{study.notice='';show(hasCourse?'createdList':'signin');setMode(false);});
+    document.getElementById('connection-toggle').addEventListener('click',()=>{extraAction(study.online?'disconnect':'reconnect');});
+    document.getElementById('guest-preview').addEventListener('click',()=>{extraAction('guest');setMode(false);});
+    window.addEventListener('popstate',()=>{show(location.hash.slice(1)||'signin');setMode(false);});
+    show(location.hash.slice(1)||'signin',false);
+  </script>
+</body>
+</html>
